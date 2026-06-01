@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sto_dispatcher_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sto_dispatcher
+      POSTGRES_USER: sto_user
+      POSTGRES_PASSWORD: sto_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - sto_pgdata:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sto_user -d sto_dispatcher"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sto_pgdata:
